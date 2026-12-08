@@ -6,6 +6,7 @@ from django.db import connection
 from django.contrib.auth.models import User
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.gis import admin
+from django.contrib.gis.forms import OSMWidget
 from django.forms import widgets
 from django.core.paginator import Paginator
 from django.utils.functional import cached_property
@@ -38,13 +39,12 @@ class UserAdmin(BaseUserAdmin):
         return fieldsets
 
 
-class OSMHTTPSGeoAdmin(admin.OSMGeoAdmin):
+class ReadOnlyOSMWidget(OSMWidget):
     """
-    Use a custom template that overrides the OpenStreetMap tile URLs
-    to be the HTTPS versions.
+    Overrides the default OSM template to disable map editing
     """
 
-    map_template = "gis/admin/osm_https.html"
+    template_name = "mapit_labour/gis/readonly-osm.html"
 
 
 # Adapted from https://medium.com/squad-engineering/estimated-counts-for-faster-django-admin-change-list-963cbf43683e
@@ -94,7 +94,7 @@ class PrettyJSONWidget(widgets.Textarea):
             return super().format_value(value)
 
 
-class UPRNAdmin(OSMHTTPSGeoAdmin):
+class UPRNAdmin(admin.GISModelAdmin):
     list_display = ("uprn", "single_line_address")
     list_display_links = ("uprn", "single_line_address")
     search_fields = ["single_line_address"]
@@ -102,7 +102,7 @@ class UPRNAdmin(OSMHTTPSGeoAdmin):
     list_per_page = 25
     show_full_result_count = False
     paginator = LargeTablePaginator
-    modifiable = False
+    gis_widget = ReadOnlyOSMWidget
 
     def get_search_results(self, request, queryset, search_term):
         if search_term:

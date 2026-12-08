@@ -1,0 +1,5 @@
+{% include "gis/openlayers-osm.html" with disabled=True %}
+<script>
+    {{ module }}.interactions.draw.setActive(false);
+    {{ module }}.interactions.modify.setActive(false);
+</script>

@@ -57,33 +57,6 @@ def open_compressed_maybe(path, **kwargs):
         yield f
 
 
-# From https://stackoverflow.com/a/20260030
-def iterable_to_stream(iterable, buffer_size=io.DEFAULT_BUFFER_SIZE):
-    """
-    Lets you use an iterable (e.g. a generator) that yields bytestrings as a read-only
-    input stream. For efficiency, the stream is buffered.
-    """
-
-    class IterStream(io.RawIOBase):
-        def __init__(self):
-            self.leftover = None
-
-        def readable(self):
-            return True
-
-        def readinto(self, b):
-            try:
-                ll = len(b)  # We're supposed to return at most this much
-                chunk = self.leftover or next(iterable)
-                output, self.leftover = chunk[:ll], chunk[ll:]
-                b[: len(output)] = output
-                return len(output)
-            except StopIteration:
-                return 0  # indicate EOF
-
-    return io.BufferedReader(IterStream(), buffer_size=buffer_size)
-
-
 def filter_old_rows(csv, cutoff):
     for row in csv:
         if row["LAST_UPDATE_DATE"] > cutoff:
@@ -206,15 +179,15 @@ class Command(LabelCommand):
 
     def handle_rows(self, csv):
         csv = map(process_row, csv)
-        csv = iterable_to_stream(csv)
 
         with transaction.atomic():
             cursor = connection.cursor()
-            cursor.copy_expert(
+            with cursor.copy(
                 "COPY mapit_labour_uprn_new(uprn, postcode, easting, northing, single_line_address, addressbase) "
-                "FROM STDIN WITH (FORMAT csv)",
-                csv,
-            )
+                "FROM STDIN WITH (FORMAT csv)"
+            ) as copy:
+                for row in csv:
+                    copy.write(row)
             self.count["total"] += cursor.rowcount
             cursor.execute(
                 "UPDATE mapit_labour_uprn_new SET location = ST_SetSRID(ST_Point(easting, northing), 27700)"
