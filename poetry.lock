@@ -338,7 +338,7 @@ uk-postcode-utils = "*"
 type = "git"
 url = "https://github.com/mysociety/mapit"
 reference = "master"
-resolved_reference = "f923fabe004488984d7965222eb2ba87714233af"
+resolved_reference = "d0c8f40b0e24b0aa7507ccbe772b9e14308da673"
 
 [[package]]
 name = "django-picklefield"
@@ -1219,4 +1219,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<3.15"
-content-hash = "84182e877b75f1ae87e95006a5af78a3f4f1240245b690d0a6705e9b57470920"
+content-hash = "398a990b6158e9a517aa74a93a1a252d3cee8564ee82ed41d6a1ae8a89b1457f"
